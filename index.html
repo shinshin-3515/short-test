@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8">
+<title>クリック反射神経</title>
+<style>
+  body{font-family:system-ui;margin:0;display:grid;place-items:center;height:100vh;background:#111;color:#eee}
+  #box{width:min(90vw,520px);height:min(70vh,360px);border:2px solid #444;position:relative;border-radius:14px}
+  #t{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#4af;display:none;cursor:pointer}
+  #hud{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  button{padding:8px 12px;border:0;border-radius:10px;cursor:pointer}
+</style>
+<div>
+  <div id="hud">
+    <button id="btn">START</button>
+    <div>Score: <b id="s">0</b></div>
+    <div>Time: <b id="time">30.0</b></div>
+  </div>
+  <div id="box"><div id="t" title="クリック！"></div></div>
+  <small>箱の中で●をクリック。外したら -1。</small>
+</div>
+<script>
+const box=document.getElementById('box'), t=document.getElementById('t');
+const sEl=document.getElementById('s'), timeEl=document.getElementById('time'), btn=document.getElementById('btn');
+let score=0, endAt=0, timer=null, alive=false;
+
+function spawn(){
+  const r=32, w=box.clientWidth, h=box.clientHeight;
+  t.style.left=(Math.random()*(w-2*r))+'px';
+  t.style.top =(Math.random()*(h-2*r))+'px';
+  t.style.display='block'; alive=true;
+}
+function tick(){
+  const left=Math.max(0, endAt-performance.now());
+  timeEl.textContent=(left/1000).toFixed(1);
+  if(left<=0){ stop(); }
+}
+function start(){
+  score=0; sEl.textContent=score;
+  endAt=performance.now()+30000;
+  spawn();
+  clearInterval(timer);
+  timer=setInterval(tick,50);
+  btn.textContent="RESTART";
+}
+function stop(){
+  clearInterval(timer);
+  t.style.display='none'; alive=false;
+  alert("終了！ Score: "+score);
+}
+t.onclick=(e)=>{ e.stopPropagation(); score++; sEl.textContent=score; alive=false; t.style.display='none'; setTimeout(spawn,150); };
+box.onclick=()=>{ if(!endAt) return; score--; sEl.textContent=score; };
+btn.onclick=start;
+</script>
